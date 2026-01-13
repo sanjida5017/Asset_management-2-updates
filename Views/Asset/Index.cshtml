@@ -1,0 +1,149 @@
+﻿@model IEnumerable<AssetManagement.DataModel.Asset>
+
+@{
+    ViewData["Title"] = "Assets";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Assets</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="Create" class="btn btn-primary shadow-sm me-2">
+            <i class="bi bi-plus-circle me-1"></i> Add New Asset
+        </a>
+        <form asp-action="ClearAll" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger shadow-sm" onclick="return confirm('Are you sure you want to delete all assets? This action cannot be undone.');">
+                <i class="bi bi-trash me-1"></i> Clear All
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-3">Asset ID</th>
+                        <th>Category</th>
+                        <th>Device</th>
+                        <th>Supplier</th>
+                        <th>Purchase Date</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No assets found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-3 fw-bold text-primary">@item.AssetCode</td>
+                                <td><span class="badge bg-light text-dark border">@(item.Category ?? "N/A")</span></td>
+                                <td>
+                                    <div><strong>@item.Brand</strong></div>
+                                    <div class="small text-muted">@item.Model</div>
+                                </td>
+                                <td>@item.Supplier</td>
+                                <td>@item.PurchaseDate?.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    @if(item.Status == "Available") {
+                                        <span class="badge bg-success bg-opacity-10 text-success">Available</span>
+                                    } else if (item.Status == "Assigned") {
+                                        <span class="badge bg-primary bg-opacity-10 text-primary">Assigned</span>
+                                    } else {
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary">@item.Status</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-3">
+                                    <div class="btn-group">
+                                        <button onclick="generateQRCode('@item.AssetCode')" class="btn btn-sm btn-light border" title="QR Code"><i class="bi bi-qr-code"></i></button>
+                                        <a asp-action="Details" asp-route-id="@item.AssetId" class="btn btn-sm btn-light border" title="View"><i class="bi bi-eye"></i></a>
+                                        <a asp-action="Edit" asp-route-id="@item.AssetId" class="btn btn-sm btn-light border" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        @if (item.Status == "Available")
+                                        {
+                                            <a asp-action="Delete" asp-route-id="@item.AssetId" class="btn btn-sm btn-light border text-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-sm btn-light border text-muted" disabled title="Assigned"><i class="bi bi-trash"></i></button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="qrModalLabel">Asset QR Code</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div id="qrCodeContainer"></div>
+        <h5 id="qrAssetCode" class="mt-2"></h5>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" onclick="downloadQRCode()">Download</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        var qrCodeObj = null;
+
+        function generateQRCode(assetCode) {
+            var container = document.getElementById("qrCodeContainer");
+            container.innerHTML = ""; // Clear previous
+            document.getElementById("qrAssetCode").innerText = assetCode;
+
+            qrCodeObj = new QRCode(container, {
+                text: assetCode,
+                width: 200,
+                height: 200
+            });
+
+            var myModal = new bootstrap.Modal(document.getElementById('qrModal'));
+            myModal.show();
+        }
+
+        function downloadQRCode() {
+            var canvas = document.querySelector("#qrCodeContainer canvas");
+            if (canvas) {
+                var image = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                var link = document.createElement('a');
+                link.download = 'Asset-QR-' + document.getElementById("qrAssetCode").innerText + '.png';
+                link.href = image;
+                link.click();
+            } else {
+                 // Fallback for img tag if canvas not used by lib in some contexts
+                 var img = document.querySelector("#qrCodeContainer img");
+                 if(img) {
+                    var link = document.createElement('a');
+                    link.download = 'Asset-QR-' + document.getElementById("qrAssetCode").innerText + '.png';
+                    link.href = img.src;
+                    link.click();
+                 }
+            }
+        }
+    </script>
+}

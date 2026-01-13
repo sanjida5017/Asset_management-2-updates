@@ -1,0 +1,225 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<style>
+    /* ========= HERO SECTION ========= */
+    .hero-section {
+        background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.75)), url('/images/assetimage1.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        color: white;
+        padding: 90px 20px;
+        border-radius: 12px;
+        margin-bottom: 50px;
+        text-align: center;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.2rem;
+        max-width: 720px;
+        margin: 0 auto 35px auto;
+        color: #e5e7eb;
+    }
+
+    .btn-hero {
+        padding: 14px 34px;
+        border-radius: 50px;
+        font-weight: 700;
+        text-decoration: none;
+        margin: 5px;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary-hero {
+        background-color: #2563eb;
+        color: white;
+        border: 2px solid #2563eb;
+    }
+
+        .btn-primary-hero:hover {
+            background-color: #1e40af;
+            border-color: #1e40af;
+            transform: translateY(-3px);
+        }
+
+    .btn-secondary-hero {
+        background-color: transparent;
+        color: white;
+        border: 2px solid white;
+    }
+
+        .btn-secondary-hero:hover {
+            background-color: white;
+            color: #0f172a;
+        }
+</style>
+
+<!-- HERO -->
+<div class="hero-section">
+    <h1 class="hero-title">IT Asset Management System</h1>
+    <p class="hero-subtitle">
+        Centralized tracking, lifecycle management, and accountability for your entire IT infrastructure.
+    </p>
+
+   
+</div>
+
+<!-- DASHBOARD HEADER -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+</div>
+
+<!-- ALERTS SECTION -->
+@if((int)(ViewData["ExpiringSoonCount"] ?? 0) > 0 || (int)(ViewData["ExpiredCount"] ?? 0) > 0)
+{
+    <div class="row mb-4">
+        @if((int)(ViewData["ExpiringSoonCount"] ?? 0) > 0)
+        {
+            <div class="col-md-6">
+                <div class="alert alert-warning d-flex align-items-center shadow-sm border-0" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>Attention Needed:</strong> @ViewData["ExpiringSoonCount"] assets have warranties expiring within 30 days.
+                        <a href="@Url.Action("Index", "Asset", new { q = "Expiring" })" class="alert-link ms-2">View</a>
+                    </div>
+                </div>
+            </div>
+        }
+        @if((int)(ViewData["ExpiredCount"] ?? 0) > 0)
+        {
+            <div class="col-md-6">
+                <div class="alert alert-danger d-flex align-items-center shadow-sm border-0" role="alert">
+                    <i class="bi bi-x-octagon-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>Critical:</strong> @ViewData["ExpiredCount"] assets have expired warranties.
+                        <a href="@Url.Action("Index", "Asset", new { q = "Expired" })" class="alert-link ms-2">View</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- METRIC CARDS -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid #24dc52 !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-2">Total Assets</h6>
+                        <h2 class="card-title fw-bold mb-0">@ViewData["TotalAssets"]</h2>
+                    </div>
+                    <div class="icon-shape bg-light text-success rounded-circle p-3">
+                        <i class="bi bi-box-seam fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid #0dcaf0 !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-2">Employees</h6>
+                        <h2 class="card-title fw-bold mb-0">@ViewData["TotalEmployees"]</h2>
+                    </div>
+                    <div class="icon-shape bg-light text-info rounded-circle p-3">
+                        <i class="bi bi-people fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm" style="border-left: 5px solid #0d6efd !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-2">Departments</h6>
+                        <h2 class="card-title fw-bold mb-0">@ViewData["TotalDepartments"]</h2>
+                    </div>
+                    <div class="icon-shape bg-light text-primary rounded-circle p-3">
+                        <i class="bi bi-building fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script for Search -->
+<script>
+    function searchAsset() {
+        var input = document.getElementById("assetSearchInput").value;
+        if(input) {
+            // Assuming simple search redirection to Asset Index with query
+            window.location.href = '@Url.Action("Index", "Asset")?q=' + encodeURIComponent(input);
+        }
+    }
+
+    // Allow Enter key to trigger search
+    document.getElementById("assetSearchInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchAsset();
+        }
+    });
+</script>
+
+<!-- IT ASSET OVERVIEW -->
+<h2 class="mt-5">IT Asset Management Overview</h2>
+<p class="text-muted">
+    Centralized tracking, lifecycle management, and accountability for IT infrastructure.
+</p>
+
+<div class="row g-4 mt-2">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <img src="~/images/assetimage1.png" class="card-img-top" alt="End User Devices">
+            <div class="card-body">
+                <h5 class="card-title">End-User Devices</h5>
+                <p class="card-text">
+                    Laptops, desktops, monitors, and peripherals assigned to employees.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <img src="~/images/assetimage2.jpg" class="card-img-top" alt="Servers and Data Center">
+            <div class="card-body">
+                <h5 class="card-title">Servers & Data Center</h5>
+                <p class="card-text">
+                    Physical and virtual servers tracked by warranty, status, and lifecycle.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <img src="~/images/assetimage3.jpg" class="card-img-top" alt="Network Infrastructure">
+            <div class="card-body">
+                <h5 class="card-title">Network Infrastructure</h5>
+                <p class="card-text">
+                    Routers, switches, firewalls, and access points.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

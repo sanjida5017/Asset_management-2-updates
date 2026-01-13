@@ -1,0 +1,59 @@
+@model AssetManagement.DataModel.DistributedAsset
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Edit Distribution</h1>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-bottom-0 pt-4 px-4">
+        <h5 class="card-title fw-bold text-primary"><i class="bi bi-pencil-square me-2"></i>Distribution Details</h5>
+    </div>
+    <div class="card-body px-4 pb-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="DistributedAssetId" />
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="EmployeeId" class="form-label"></label>
+                    <select asp-for="EmployeeId" class="form-select" asp-items="ViewBag.EmployeeId"></select>
+                    <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CategoryId" class="form-label"></label>
+                    <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId"></select>
+                    <span asp-validation-for="CategoryId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="AssetId" class="form-label"></label>
+                    <select asp-for="AssetId" class="form-select" asp-items="ViewBag.AssetId" readonly style="background-color: #e9ecef; pointer-events: none;"></select>
+                    <span asp-validation-for="AssetId" class="text-danger"></span>
+                    <small class="text-muted">Asset cannot be changed once distributed.</small>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="AssignedDate" class="form-label"></label>
+                    <input asp-for="AssignedDate" class="form-control" type="date" />
+                    <span asp-validation-for="AssignedDate" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 d-flex justify-content-end mt-4 border-top pt-3">
+                    <a asp-action="Index" class="btn btn-light border me-2">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

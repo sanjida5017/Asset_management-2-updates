@@ -1,0 +1,253 @@
+@model AssetManagement.Models.ReportsViewModel
+
+@{
+    ViewData["Title"] = "Reports & Analytics";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Reports & Analytics</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="@Url.Action("Index", new { filterType = "Monthly" })" class="btn btn-sm btn-outline-secondary @(Model.FilterType == "Monthly" ? "active" : "")">Monthly</a>
+            <a href="@Url.Action("Index", new { filterType = "Yearly" })" class="btn btn-sm btn-outline-secondary @(Model.FilterType == "Yearly" ? "active" : "")">Yearly</a>
+        </div>
+    </div>
+</div>
+
+<!-- Date Range Display -->
+<div class="alert alert-info d-flex justify-content-between align-items-center">
+    <span>
+        <strong>Reporting Period:</strong> @Model.StartDate.ToString("MMM dd, yyyy") - @Model.EndDate.ToString("MMM dd, yyyy")
+    </span>
+    @if(Model.FilterType == "Custom") {
+        <span class="badge bg-warning text-dark">Custom Filter</span>
+    }
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total Assets</h5>
+                <p class="card-text display-6" id="totalAssets">@Model.TotalAssets</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total Employees</h5>
+                <p class="card-text display-6" id="totalEmployees">@Model.TotalEmployees</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Assigned Assets</h5>
+                <p class="card-text display-6" id="assignedAssets">@Model.AssignedAssets</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total Asset Value</h5>
+                <p class="card-text display-6" id="totalAssetValue">@Model.TotalAssetValue.ToString("C0")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header">
+                Assets by Category
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header">
+                Assets by Status
+            </div>
+            <div class="card-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header">
+                Purchases Over Time (@Model.FilterType)
+            </div>
+            <div class="card-body">
+                <canvas id="timelineChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activities Table -->
+<div class="card shadow-sm">
+    <div class="card-header">
+        Recent Distributions (This Period)
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Activity</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentActivities.Any())
+                    {
+                        foreach (var item in Model.RecentActivities)
+                        {
+                            <tr>
+                                <td>@item.Date.ToString("yyyy-MM-dd")</td>
+                                <td>@item.Title</td>
+                                <td><span class="badge bg-secondary">@item.Type</span></td>
+                                <td><span class="badge bg-success">@item.Status</span></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No activities found for this period.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var categoryChart, statusChart, timelineChart;
+
+        function initCharts() {
+            // Category Chart
+            var ctxCategory = document.getElementById('categoryChart').getContext('2d');
+            categoryChart = new Chart(ctxCategory, {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.AssetsByCategory.Select(x => x.Label))),
+                    datasets: [{
+                        label: '# of Assets',
+                        data: @Html.Raw(Json.Serialize(Model.AssetsByCategory.Select(x => x.Value))),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)'
+                        ],
+                        borderWidth: 1
+                    }]
+                }
+            });
+
+            // Status Chart
+            var ctxStatus = document.getElementById('statusChart').getContext('2d');
+            statusChart = new Chart(ctxStatus, {
+                type: 'pie',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.AssetsByStatus.Select(x => x.Label))),
+                    datasets: [{
+                        label: '# of Assets',
+                        data: @Html.Raw(Json.Serialize(Model.AssetsByStatus.Select(x => x.Value))),
+                        backgroundColor: [
+                            'rgba(75, 192, 192, 0.7)', // Available
+                            'rgba(255, 99, 132, 0.7)', // Assigned
+                            'rgba(255, 206, 86, 0.7)', // Maintenance
+                            'rgba(201, 203, 207, 0.7)' // Retired
+                        ],
+                        borderWidth: 1
+                    }]
+                }
+            });
+
+            // Timeline Chart
+            var ctxTimeline = document.getElementById('timelineChart').getContext('2d');
+            timelineChart = new Chart(ctxTimeline, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.AssetPurchasesOverTime.Select(x => x.Label))),
+                    datasets: [{
+                        label: 'Asset Purchases',
+                        data: @Html.Raw(Json.Serialize(Model.AssetPurchasesOverTime.Select(x => x.Value))),
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateDashboard() {
+            $.ajax({
+                url: '@Url.Action("GetRealTimeData", "Reports")',
+                type: 'GET',
+                data: {
+                    filterType: '@Model.FilterType',
+                    startDate: '@Model.StartDate.ToString("yyyy-MM-dd")',
+                    endDate: '@Model.EndDate.ToString("yyyy-MM-dd")'
+                },
+                success: function(data) {
+                    // Update Text Metrics (Targeting by text content structure if no IDs)
+                    // Better practice: Add IDs to your HTML elements. For now, let's assume we add IDs in the HTML part.
+                    $('#totalAssets').text(data.totalAssets);
+                    $('#totalEmployees').text(data.totalEmployees);
+                    $('#assignedAssets').text(data.assignedAssets);
+                    $('#totalAssetValue').text(data.totalAssetValue);
+
+                    // Update Charts
+                    categoryChart.data.labels = data.assetsByCategory.map(x => x.label);
+                    categoryChart.data.datasets[0].data = data.assetsByCategory.map(x => x.value);
+                    categoryChart.update();
+
+                    statusChart.data.labels = data.assetsByStatus.map(x => x.label);
+                    statusChart.data.datasets[0].data = data.assetsByStatus.map(x => x.value);
+                    statusChart.update();
+
+                    timelineChart.data.labels = data.assetPurchasesOverTime.map(x => x.label);
+                    timelineChart.data.datasets[0].data = data.assetPurchasesOverTime.map(x => x.value);
+                    timelineChart.update();
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            initCharts();
+            // Poll every 5 seconds
+            setInterval(updateDashboard, 5000);
+        });
+    </script>
+}

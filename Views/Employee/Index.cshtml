@@ -1,0 +1,75 @@
+@model IEnumerable<AssetManagement.DataModel.Employee>
+
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Employees</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="Create" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-circle me-1"></i> Add New Employee
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-3">Full Name</th>
+                        <th>Contact Info</th>
+                        <th>Job Title</th>
+                        <th>NID</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No employees found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold text-primary">@item.FullName</div>
+                                    <div class="small text-muted">ID: @item.EmployeeCode</div>
+                                </td>
+                                <td>
+                                    <div><i class="bi bi-envelope me-1 text-muted"></i>@item.Email</div>
+                                    <div class="small text-muted"><i class="bi bi-telephone me-1"></i>@item.Phone</div>
+                                </td>
+                                <td>@item.JobTitle</td>
+                                <td>@item.NID</td>
+                                <td><span class="badge bg-light text-dark border">@(item.Department != null ? item.Department.DepartmentName : "N/A")</span></td>
+                                <td>
+                                    @if(item.IsActive) {
+                                        <span class="badge bg-success bg-opacity-10 text-success">Active</span>
+                                    } else {
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-3">
+                                    <div class="btn-group">
+                                        <a asp-action="Details" asp-route-id="@item.EmployeeId" class="btn btn-sm btn-light border" title="View"><i class="bi bi-eye"></i></a>
+                                        <a asp-action="Edit" asp-route-id="@item.EmployeeId" class="btn btn-sm btn-light border" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a asp-action="Delete" asp-route-id="@item.EmployeeId" class="btn btn-sm btn-light border text-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
